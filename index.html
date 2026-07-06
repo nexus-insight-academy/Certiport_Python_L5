@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus · Certiport Python · File Input &amp; Output</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#1927A1; --gold:#FABC1D; --red:#E4003D; --teal:#1BA4B0; --navy:#22235C;
+    --ink:#2a2d52; --paper:#fbfaff; --card:#ffffff; --soft:#eef1ff; --line:#e6e3f3;
+    --code:#1e1e2e; --code-ink:#e6e6f0; --green:#1f9d63;
+    --shadow:0 18px 40px -18px rgba(34,35,92,.35);
+    --shadow-sm:0 8px 22px -12px rgba(34,35,92,.30);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Nunito',sans-serif;color:var(--ink);
+    background:
+      radial-gradient(820px 520px at 12% -8%, rgba(250,188,29,.16), transparent 60%),
+      radial-gradient(720px 540px at 100% 0%, rgba(27,164,176,.16), transparent 58%),
+      radial-gradient(700px 600px at 80% 110%, rgba(228,0,61,.10), transparent 60%),
+      var(--paper);
+    min-height:100%;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  .blob{position:fixed;border-radius:50%;filter:blur(8px);opacity:.10;z-index:0;pointer-events:none}
+  .b1{width:180px;height:180px;background:var(--gold);top:18%;left:-40px;animation:float 11s ease-in-out infinite}
+  .b2{width:140px;height:140px;background:var(--teal);bottom:8%;left:6%;animation:float 9s ease-in-out infinite reverse}
+  .b3{width:160px;height:160px;background:var(--red);top:24%;right:-30px;animation:float 13s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+
+  .wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto;padding:24px 18px 90px}
+
+  header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{font-family:'Fredoka',sans-serif;font-weight:700;font-size:30px;letter-spacing:.5px;line-height:1}
+  .logo .n{color:var(--blue)} .logo .e{color:var(--gold)} .logo .x{color:var(--teal)} .logo .u{color:var(--red)} .logo .s{color:var(--blue)}
+  .logo small{display:block;font-family:'Nunito';font-weight:800;font-size:11px;letter-spacing:2px;color:var(--navy);text-transform:uppercase}
+  .pill{background:var(--navy);color:#fff;font-family:'Fredoka';font-weight:600;font-size:13px;padding:7px 14px;border-radius:999px}
+
+  .ribbon{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+  .tag{font-family:'Fredoka';font-weight:500;font-size:12px;color:#fff;padding:5px 12px;border-radius:8px;letter-spacing:.4px}
+  .tag:nth-child(1){background:var(--blue)} .tag:nth-child(2){background:var(--gold);color:var(--navy)}
+  .tag:nth-child(3){background:var(--teal)} .tag:nth-child(4){background:var(--red)} .tag:nth-child(5){background:var(--navy)}
+
+  h1.title{font-family:'Fredoka';font-weight:700;font-size:30px;color:var(--navy);margin-bottom:4px}
+  .sub{color:#6b6e94;font-weight:600;margin-bottom:18px}
+
+  /* level + topic chips */
+  .controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-bottom:22px}
+  .ctl-label{font-family:'Fredoka';font-weight:600;color:var(--navy);font-size:14px;margin-right:2px}
+  .chips{display:inline-flex;gap:8px;flex-wrap:wrap}
+  .chip{cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);font-family:'Fredoka';font-weight:600;font-size:13px;padding:7px 14px;border-radius:999px;transition:.15s}
+  .chip:hover{border-color:var(--teal)}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .chip.lv1.on{background:var(--teal);border-color:var(--teal)}
+  .chip.lv2.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+  .chip.lv3.on{background:var(--red);border-color:var(--red)}
+
+  /* home mode cards */
+  .modes{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media(max-width:680px){.modes{grid-template-columns:1fr}}
+  .mode{cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow-sm);transition:.18s;position:relative;overflow:hidden}
+  .mode:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--teal)}
+  .mode .ic{font-size:34px;margin-bottom:10px}
+  .mode h3{font-family:'Fredoka';font-weight:700;font-size:20px;color:var(--navy);margin-bottom:6px}
+  .mode p{color:#6b6e94;font-weight:600;font-size:14px}
+  .mode .bar{position:absolute;left:0;top:0;bottom:0;width:6px}
+  .m1 .bar{background:var(--blue)} .m2 .bar{background:var(--teal)} .m3 .bar{background:var(--gold)} .m4 .bar{background:var(--red)}
+
+  /* generic panel */
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .back{cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);color:var(--navy);font-family:'Fredoka';font-weight:600;padding:8px 16px;border-radius:999px;margin-bottom:18px}
+  .back:hover{border-color:var(--red)}
+  .panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .panel-head h2{font-family:'Fredoka';font-weight:700;font-size:24px;color:var(--navy)}
+
+  code,.mono{font-family:'Consolas','Menlo','Courier New',monospace}
+  .codeblock{background:var(--code);color:var(--code-ink);border-radius:12px;padding:14px 16px;font-family:'Consolas','Menlo',monospace;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-x:auto}
+  .codeblock .cm{color:#8b8fb5}
+  .inline{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-family:'Consolas',monospace;font-size:.92em;color:var(--blue);font-weight:700}
+
+  /* ---------- FLASHCARDS ---------- */
+  .fc-stage{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .flash{width:min(560px,100%);height:340px;perspective:1400px;cursor:pointer}
+  .flash-in{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+  .flash.flip .flash-in{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center}
+  .front{background:#fff;border:2px solid var(--line)}
+  .back-face{background:linear-gradient(160deg,var(--blue),var(--navy));color:#fff;transform:rotateY(180deg)}
+  .face .lvtag{position:absolute;top:14px;right:16px;font-family:'Fredoka';font-weight:600;font-size:11px;padding:3px 10px;border-radius:999px}
+  .lvtag.l1{background:var(--teal);color:#fff} .lvtag.l2{background:var(--gold);color:var(--navy)} .lvtag.l3{background:var(--red);color:#fff}
+  .face .term{font-family:'Fredoka';font-weight:700;font-size:29px;color:var(--navy);line-height:1.12}
+  .face .hint{margin-top:10px;color:#8a8db0;font-weight:600;font-size:13px}
+  .back-face .def{font-size:17px;font-weight:700;line-height:1.4}
+  .back-face .ex{margin-top:12px;background:rgba(255,255,255,.14);border-radius:10px;padding:9px 12px;font-family:'Consolas',monospace;font-size:13px;line-height:1.55;white-space:pre-wrap;text-align:left;max-height:160px;overflow:auto;width:100%}
+  .fc-controls{display:flex;align-items:center;gap:10px}
+  .rbtn{cursor:pointer;border:none;background:var(--blue);color:#fff;font-family:'Fredoka';font-weight:600;font-size:15px;padding:10px 18px;border-radius:12px;transition:.15s}
+  .rbtn:hover{filter:brightness(1.08)} .rbtn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
+  .rbtn.gold{background:var(--gold);color:var(--navy)} .rbtn.teal{background:var(--teal)} .rbtn.red{background:var(--red)}
+  .counter{font-family:'Fredoka';font-weight:600;color:var(--navy)}
+  .speak{cursor:pointer;border:2px solid var(--teal);background:#fff;color:var(--teal);border-radius:50%;width:46px;height:46px;font-size:20px;display:grid;place-items:center}
+  .speak:hover{background:var(--teal);color:#fff}
+
+  /* ---------- QUIZ / MINI TEST ---------- */
+  .q-card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow-sm)}
+  .q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-family:'Fredoka';font-weight:600;color:#8a8db0;font-size:13px}
+  .qtype{font-family:'Fredoka';font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#fff;padding:3px 10px;border-radius:999px;background:var(--teal)}
+  .qtype.code{background:var(--gold);color:var(--navy)} .qtype.match{background:var(--red)} .qtype.review{background:var(--navy)}
+  .q-text{font-family:'Fredoka';font-weight:600;font-size:19px;color:var(--navy);margin-bottom:14px;line-height:1.4}
+  .opts{display:grid;gap:10px}
+  .opt{cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:12px;padding:13px 16px;font-weight:700;font-size:15.5px;transition:.13s;display:flex;align-items:center;gap:10px}
+  .opt:hover{border-color:var(--teal)}
+  .opt .k{width:26px;height:26px;border-radius:8px;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-family:'Fredoka';font-weight:700;font-size:13px;flex:none}
+  .opt.correct{border-color:var(--green);background:#eafaf1} .opt.correct .k{background:var(--green);color:#fff}
+  .opt.wrong{border-color:var(--red);background:#fdecf0} .opt.wrong .k{background:var(--red);color:#fff}
+  .opt.mono-opt{font-family:'Consolas',monospace}
+  .ans-input{width:100%;font-family:'Consolas','Menlo',monospace;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:13px 16px;color:var(--blue);font-weight:700;outline:none;background:#fff}
+  .ans-input:focus{border-color:var(--teal)}
+  .ans-input.ok{border-color:var(--green);background:#eafaf1}
+  .ans-input.no{border-color:var(--red);background:#fdecf0}
+  .hintline{color:#8a8db0;font-weight:600;font-size:13px;margin:8px 2px 2px}
+  .qtype.fill{background:var(--teal)}
+  .q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;flex-wrap:wrap}
+  .explain{margin-top:14px;background:var(--soft);border-left:4px solid var(--blue);border-radius:10px;padding:12px 14px;font-weight:600;font-size:14.5px;display:none}
+  .explain.show{display:block}
+  .progress{height:8px;background:var(--soft);border-radius:999px;overflow:hidden;margin-bottom:16px}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));width:0;transition:width .3s}
+
+  /* match / merge */
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.match-grid{grid-template-columns:1fr}}
+  .match-col h4{font-family:'Fredoka';font-weight:600;color:var(--navy);font-size:14px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+  .mitem{cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-weight:700;transition:.13s}
+  .mitem:hover{border-color:var(--teal)}
+  .mitem.sel{border-color:var(--blue);background:var(--soft)}
+  .mitem.done{border-color:var(--green);background:#eafaf1;cursor:default;opacity:.85}
+  .mitem.term{font-family:'Consolas',monospace;color:var(--blue)}
+  .mtag{display:inline-block;font-family:'Fredoka';font-weight:700;font-size:11px;color:#fff;background:var(--green);border-radius:6px;padding:1px 7px;margin-right:8px}
+
+  /* result */
+  .result{text-align:center;padding:30px 18px}
+  .result .big{font-family:'Fredoka';font-weight:700;font-size:48px;color:var(--blue)}
+  .result .msg{font-family:'Fredoka';font-weight:600;font-size:20px;color:var(--navy);margin:8px 0 18px}
+
+  /* cheat sheet */
+  .cheat-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.cheat-grid{grid-template-columns:1fr}}
+  .sheet{background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow-sm)}
+  .sheet h3{font-family:'Fredoka';font-weight:700;color:var(--navy);font-size:18px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .sheet h3 .dot{width:12px;height:12px;border-radius:50%}
+  .sheet .lead{color:#6b6e94;font-weight:600;font-size:13.5px;margin-bottom:14px}
+  .sheet h4{font-family:'Fredoka';font-weight:600;color:var(--blue);font-size:14px;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.5px}
+  table.ref{width:100%;border-collapse:collapse;font-size:14px}
+  table.ref td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.ref td:first-child{font-family:'Consolas',monospace;font-weight:700;color:var(--blue);white-space:nowrap;width:40%}
+  .note{background:var(--soft);border-radius:10px;padding:10px 12px;font-weight:600;font-size:13.5px;margin-top:12px}
+  .pemdas{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .pemdas span{font-family:'Fredoka';font-weight:600;font-size:12px;background:var(--navy);color:#fff;border-radius:8px;padding:5px 10px}
+  .print-btn{cursor:pointer;background:var(--gold);color:var(--navy);border:none;font-family:'Fredoka';font-weight:600;font-size:14px;padding:9px 18px;border-radius:12px}
+
+  .mode.m5{grid-column:1/-1;background:linear-gradient(120deg,#241f63,#1927A1 72%);border-color:#3a2f86}
+  .mode.m5:hover{border-color:var(--gold)}
+  .mode.m5 h3{color:#fff} .mode.m5 p{color:#d7d9ff} .mode.m5 .ic{filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))} .mode.m5 .bar{background:var(--gold)}
+
+  svg.pix{image-rendering:pixelated;shape-rendering:crispEdges;display:block;width:110px;height:auto}
+  @media(max-width:560px){svg.pix{width:84px}}
+  .arena{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-sm);padding:18px 16px 40px;min-height:230px;margin-bottom:16px;
+    background:
+      radial-gradient(2px 2px at 18% 26%, #fff, transparent),
+      radial-gradient(2px 2px at 72% 18%, #fff, transparent),
+      radial-gradient(1px 1px at 42% 64%, #bfe, transparent),
+      radial-gradient(2px 2px at 86% 54%, #fff, transparent),
+      radial-gradient(1px 1px at 56% 40%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 52%, #fff, transparent),
+      radial-gradient(1px 1px at 64% 72%, #cdf, transparent),
+      linear-gradient(160deg,#1b1842,#2a2470 60%,#161634);}
+  .fighters{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;position:relative;z-index:2}
+  .fighter{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;min-width:0}
+  .vs{font-family:'Fredoka';font-weight:700;color:var(--gold);font-size:24px;align-self:center;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+  .hpwrap{width:100%;max-width:160px;text-align:center}
+  .name{font-family:'Fredoka';font-weight:600;color:#fff;font-size:13px;margin-bottom:5px;text-shadow:0 1px 2px rgba(0,0,0,.5);white-space:nowrap}
+  .hearts span{font-size:16px;margin:0 1px}
+  .hearts span.lost{filter:grayscale(1) opacity(.35)}
+  .hpbar{height:12px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.3)}
+  .hpbar > i{display:block;height:100%;background:linear-gradient(90deg,#E4003D,#ff6a86);width:100%;transition:width .35s}
+  .ground{position:absolute;left:0;right:0;bottom:0;height:24px;z-index:1;background:repeating-linear-gradient(90deg,#3a2f6a 0 10px,#2f2658 10px 20px);border-top:3px solid #4a3f86}
+  .sprite{transition:transform .14s ease;will-change:transform}
+  .sprite.lunge-r{transform:translateX(34px) scale(1.06)}
+  .sprite.lunge-l{transform:translateX(-34px) scale(1.06)}
+  @keyframes shakeHit{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  .sprite.hit{animation:shakeHit .42s}
+  .sprite.hit svg{filter:brightness(2.4) saturate(.4)}
+  .advfx{position:absolute;inset:0;z-index:3;pointer-events:none}
+  .float{position:absolute;font-family:'Fredoka';font-weight:700;font-size:24px;animation:floatUp .9s ease forwards;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .float.dmg{color:var(--gold)} .float.heart{color:#ff6a86}
+  @keyframes floatUp{0%{opacity:0;transform:translateY(8px) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translateY(-48px) scale(1.15)}}
+
+  .hidden{display:none!important}
+  @media print{
+    .blob,.back,.controls,.print-btn,header .pill,.ribbon{display:none!important}
+    body{background:#fff} .sheet{break-inside:avoid;box-shadow:none}
+  }
+
+  /* ---------- WRITE THE CODE ---------- */
+  .mode.m6{grid-column:1/-1;background:linear-gradient(120deg,#0f5b63,#1BA4B0 78%);border-color:#1BA4B0}
+  .mode.m6:hover{border-color:var(--gold)}
+  .mode.m6 h3{color:#fff} .mode.m6 p{color:#e3fbfd} .mode.m6 .ic{filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))} .mode.m6 .bar{background:var(--gold)}
+  .code-area{width:100%;min-height:230px;font-family:'Consolas','Menlo','Courier New',monospace;font-size:14.5px;line-height:1.6;border:2px solid var(--line);border-radius:12px;padding:14px 16px;color:#1e1e2e;background:#fff;outline:none;resize:vertical;white-space:pre;overflow:auto;tab-size:4;-moz-tab-size:4}
+  .code-area:focus{border-color:var(--teal)}
+  .code-area.ok{border-color:var(--green);background:#f4fbf7}
+  .code-area.no{border-color:var(--red);background:#fdf3f6}
+  .code-area:disabled{opacity:1;color:#3a3d63}
+  .wr-prompt{background:var(--soft);border-left:4px solid var(--teal);border-radius:10px;padding:12px 14px;font-weight:700;font-size:15px;margin-bottom:12px;color:var(--navy)}
+  .wr-flat{background:var(--code);color:var(--code-ink);border-radius:12px;padding:12px 14px;font-family:'Consolas','Menlo',monospace;font-size:14px;line-height:1.55;white-space:pre-wrap;margin-bottom:12px;border:1px dashed #4a3f86}
+  .sol-block{margin-top:14px;border:2px solid var(--line);border-radius:12px;overflow:hidden;display:none}
+  .sol-block.show{display:block}
+  .sol-block .sol-head{background:var(--navy);color:#fff;font-family:'Fredoka';font-weight:600;font-size:13px;padding:8px 14px;display:flex;align-items:center;gap:8px}
+  .sol-block pre{margin:0;background:var(--code);color:var(--code-ink);padding:14px 16px;font-family:'Consolas','Menlo',monospace;font-size:14px;line-height:1.6;white-space:pre;overflow-x:auto}
+  .qtype.olymp{background:var(--gold);color:var(--navy)} .qtype.indent{background:var(--blue)} .qtype.write{background:var(--teal)}
+  .wr-hint{color:#8a8db0;font-weight:600;font-size:13px;margin:8px 2px}
+
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo"><span class="n">N</span><span class="e">e</span><span class="x">x</span><span class="u">u</span><span class="s">s</span><small>insight academy</small></div>
+      <div class="pill">Certiport · Python</div>
+    </div>
+    <div class="pill" style="background:var(--teal)">Domain 3 · Input &amp; Output</div>
+  </header>
+
+  <div class="ribbon">
+    <span class="tag">&lt;GROW&gt;</span><span class="tag">&lt;LEARN&gt;</span><span class="tag">&lt;SUCCEED&gt;</span><span class="tag">&lt;DISCOVER&gt;</span><span class="tag">&lt;DO&gt;</span>
+  </div>
+
+  <!-- HOME -->
+  <div id="home" class="panel active">
+    <h1 class="title">File Input and Output — read / write data</h1>
+    <p class="sub">Revision hub · Objective 3.1: open · close · read · write · append · check existence · delete · with statement</p>
+
+    <div class="controls">
+      <span class="ctl-label">Difficulty</span>
+      <div class="chips" id="levelChips">
+        <button class="chip lv1 on" data-lv="1">① Basic</button>
+        <button class="chip lv2" data-lv="2">② Core</button>
+        <button class="chip lv3" data-lv="3">③ Pro</button>
+      </div>
+    </div>
+
+    <div class="modes">
+      <div class="mode m1" onclick="go('cheat')"><span class="bar"></span><div class="ic">📌</div><h3>Cheat Sheet</h3><p>Quick-reference summary sheet for every term &amp; rule. Printable.</p></div>
+      <div class="mode m2" onclick="go('flash')"><span class="bar"></span><div class="ic">🃏</div><h3>Flashcards</h3><p>Flip cards with audio. Review terms &amp; definitions by level.</p></div>
+      <div class="mode m3" onclick="go('quiz')"><span class="bar"></span><div class="ic">❓</div><h3>Quiz</h3><p>Pick the correct answer — multiple choice. Scored.</p></div>
+      <div class="mode m4" onclick="go('mini')"><span class="bar"></span><div class="ic">⚡</div><h3>Mini Test</h3><p>Start-of-lesson warm-up: <b>type the code</b>, write answers &amp; match terms. Cumulative.</p></div>
+      <div class="mode m6" onclick="go('wr')"><span class="bar"></span><div class="ic">📝</div><h3>Write the Code</h3><p>Type full multi-line programs, fix broken indentation, and crack Olympiad builds. Self-checked.</p></div>
+      <div class="mode m5" onclick="go('adv')"><span class="bar"></span><div class="ic">👾</div><h3>Adventure</h3><p>Pixel battle! Answer right to blast the enemy — a wrong answer costs a life. Cosmonaut vs The Bug.</p></div>
+    </div>
+  </div>
+
+  <!-- ADVENTURE -->
+  <div id="adv" class="panel">
+    <button class="back" onclick="go('home')">← Back</button>
+    <div class="panel-head"><h2>👾 Adventure</h2></div>
+    <div class="controls">
+      <span class="ctl-label">Difficulty</span>
+      <div class="chips" id="avLevel">
+        <button class="chip lv1 on" data-lv="1">① Basic · 5 lives</button>
+        <button class="chip lv2" data-lv="2">② Core · 4 lives</button>
+        <button class="chip lv3" data-lv="3">③ Pro · 3 lives</button>
+      </div>
+    </div>
+    <p class="sub">Answer correctly to blast the Bug. A wrong answer costs you a life. Defeat the Bug before your hearts run out! ← → keys or tap.</p>
+    <div class="arena" id="advArena">
+      <div class="fighters">
+        <div class="fighter">
+          <div class="hpwrap"><div class="name">🧑‍🚀 Cosmonaut</div><div class="hearts" id="advHearts"></div></div>
+          <div class="sprite" id="advHeroSprite"></div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter">
+          <div class="hpwrap"><div class="name">👾 The Bug</div><div class="hpbar"><i id="advEnemyHP"></i></div></div>
+          <div class="sprite" id="advEnemySprite"></div>
+        </div>
+      </div>
+      <div class="ground"></div>
+      <div class="advfx" id="advFx"></div>
+    </div>
+    <div id="advQ"></div>
+  </div>
+
+  <!-- CHEAT -->
+  <div id="cheat" class="panel">
+    <button class="back" onclick="go('home')">← Back</button>
+    <div class="panel-head"><h2>📌 Cheat Sheet</h2><button class="print-btn" onclick="window.print()">🖨 Print / Save PDF</button></div>
+    <div class="cheat-grid" id="cheatGrid"></div>
+  </div>
+
+  <!-- FLASH -->
+  <div id="flash" class="panel">
+    <button class="back" onclick="go('home')">← Back</button>
+    <div class="panel-head"><h2>🃏 Flashcards</h2><span class="counter" id="fcCount"></span></div>
+    <div class="controls">
+      <span class="ctl-label">Level</span>
+      <div class="chips" id="fcLevel">
+        <button class="chip lv1 on" data-lv="1">① Basic</button>
+        <button class="chip lv2" data-lv="2">② Core</button>
+        <button class="chip lv3" data-lv="3">③ Pro</button>
+      </div>
+    </div>
+    <div class="fc-stage">
+      <div class="flash" id="flashCard" onclick="flip()">
+        <div class="flash-in">
+          <div class="face front">
+            <span class="lvtag" id="fcTag"></span>
+            <div class="term" id="fcTerm"></div>
+            <div class="hint">tap to flip · ← → to move</div>
+          </div>
+          <div class="face back-face">
+            <div class="def" id="fcDef"></div>
+            <div class="ex" id="fcEx"></div>
+          </div>
+        </div>
+      </div>
+      <div class="fc-controls">
+        <button class="rbtn ghost" onclick="prevCard(event)">← Prev</button>
+        <button class="speak" onclick="speakCard(event)" title="Pronounce">🔊</button>
+        <button class="rbtn teal" onclick="nextCard(event)">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="panel">
+    <button class="back" onclick="go('home')">← Back</button>
+    <div class="panel-head"><h2>❓ Quiz</h2></div>
+    <div class="controls">
+      <span class="ctl-label">Level</span>
+      <div class="chips" id="qzLevel">
+        <button class="chip lv1 on" data-lv="1">① Basic</button>
+        <button class="chip lv2" data-lv="2">② Core</button>
+        <button class="chip lv3" data-lv="3">③ Pro</button>
+      </div>
+    </div>
+    <div class="progress"><i id="qzBar"></i></div>
+    <div id="qzBody"></div>
+  </div>
+
+  <!-- MINI TEST -->
+  <div id="mini" class="panel">
+    <button class="back" onclick="go('home')">← Back</button>
+    <div class="panel-head"><h2>⚡ Mini Test</h2></div>
+    <div class="controls">
+      <span class="ctl-label">Difficulty</span>
+      <div class="chips" id="mtLevel">
+        <button class="chip lv1 on" data-lv="1">① Basic</button>
+        <button class="chip lv2" data-lv="2">② Core</button>
+        <button class="chip lv3" data-lv="3">③ Pro</button>
+      </div>
+    </div>
+    <p class="sub" id="mtNote"></p>
+    <div class="progress"><i id="mtBar"></i></div>
+    <div id="mtBody"></div>
+  </div>
+
+  <!-- WRITE THE CODE -->
+  <div id="wr" class="panel">
+    <button class="back" onclick="go('home')">&larr; Back</button>
+    <div class="panel-head"><h2>&#128221; Write the Code</h2></div>
+    <div class="controls">
+      <span class="ctl-label">Difficulty</span>
+      <div class="chips" id="wrLevel">
+        <button class="chip lv1 on" data-lv="1">&#9312; Basic</button>
+        <button class="chip lv2" data-lv="2">&#9313; Core</button>
+        <button class="chip lv3" data-lv="3">&#9314; Pro &middot; Olympiad</button>
+      </div>
+    </div>
+    <p class="sub" id="wrNote"></p>
+    <div class="progress"><i id="wrBar"></i></div>
+    <div id="wrBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================== DATA ============================== */
+const FLASH = [
+  /* ---------- BASIC ---------- */
+  {t:"File I/O",d:"Reading data from files and writing data to files so information survives after the program ends.",ex:"# save now, read back later\nwith open('note.txt', 'w') as f:\n    f.write('Hello')",lv:1,topic:"Files"},
+  {t:"open()",d:"Opens a connection to a file. Takes a path and a mode; returns a file object.",ex:"f = open('data.txt', 'r')\n# f is now a file object\nf.close()",lv:1,topic:"Files"},
+  {t:"path (1st argument)",d:"The name or location of the file. Can be relative (data.txt) or a full path.",ex:"open('data.txt', 'r')       # relative\nopen('/tmp/data.txt', 'r')  # full path",lv:1,topic:"Files"},
+  {t:"mode (2nd argument)",d:"Tells open() what you plan to do: read, write, or append.",ex:"open('f.txt', 'r')  # read\nopen('f.txt', 'w')  # write\nopen('f.txt', 'a')  # append",lv:1,topic:"Files"},
+  {t:"'r' read mode",d:"Read only. The file must already exist or you get FileNotFoundError. Cursor starts at the beginning.",ex:"with open('note.txt', 'r') as f:\n    text = f.read()",lv:1,topic:"Modes"},
+  {t:"'w' write mode",d:"Write only. Creates the file if missing, and ERASES all old content if it exists.",ex:"with open('note.txt', 'w') as f:\n    f.write('fresh start')",lv:1,topic:"Modes"},
+  {t:"'a' append mode",d:"Adds new text to the END of the file. Keeps the old content. Creates the file if missing.",ex:"with open('log.txt', 'a') as f:\n    f.write('one more line\\n')",lv:1,topic:"Modes"},
+  {t:"write()",d:"Writes a string into the open file. It does NOT add a newline for you.",ex:"f.write('Hello')\nf.write(' world')\n# file holds: Hello world",lv:1,topic:"Files"},
+  {t:"read()",d:"Reads the whole file and returns it as one big string.",ex:"with open('note.txt', 'r') as f:\n    print(f.read())",lv:1,topic:"Files"},
+  {t:"close()",d:"Closes the connection: flushes buffered data to disk, frees the resource, and blocks further read/write.",ex:"f = open('note.txt', 'w')\nf.write('hi')\nf.close()",lv:1,topic:"Files"},
+  {t:"Auto-create on write",d:"If the file does not exist, opening it in 'w' or 'a' mode creates it automatically.",ex:"# no new.txt yet? it gets made\nopen('new.txt', 'w').close()",lv:1,topic:"Files"},
+  {t:"newline \\n",d:"Add the escape sequence \\n to end a line inside a file.",ex:"f.write('line 1\\n')\nf.write('line 2\\n')",lv:1,topic:"Files"},
+
+  /* ---------- CORE ---------- */
+  {t:"with statement",d:"A context manager that opens the file and closes it automatically at the end of the block, even if an error happens.",ex:"with open('note.txt', 'w') as f:\n    f.write('safe')\n# file is now closed for you",lv:2,topic:"Files"},
+  {t:"Why with is safer",d:"You cannot forget close(); the file is closed even if the code raises an error mid-block.",ex:"with open('data.txt') as f:\n    data = f.read()\n# close() runs no matter what",lv:2,topic:"Files"},
+  {t:"not readable error",d:"Reading a file opened in 'w' raises io.UnsupportedOperation: not readable. Write mode cannot read.",ex:"with open('f.txt', 'w') as f:\n    f.read()   # ERROR: not readable",lv:2,topic:"Modes"},
+  {t:"readline()",d:"Reads and returns ONE line (including its \\n). Call again for the next line.",ex:"with open('f.txt') as f:\n    first = f.readline()",lv:2,topic:"Files"},
+  {t:"readlines()",d:"Reads the whole file and returns a LIST of lines.",ex:"with open('f.txt') as f:\n    lines = f.readlines()\n# ['a\\n', 'b\\n']",lv:2,topic:"Files"},
+  {t:"Loop over a file",d:"Iterating a file object yields one line per pass. Memory-friendly for large files.",ex:"with open('f.txt') as f:\n    for line in f:\n        print(line)",lv:2,topic:"Files"},
+  {t:"strip()",d:"Removes leading/trailing whitespace, including the trailing \\n you get from a file line.",ex:"for line in f:\n    print(line.strip())",lv:2,topic:"Files"},
+  {t:"import os",d:"The built-in os module gives file-system tools such as removing and checking files.",ex:"import os\nos.remove('old.txt')",lv:2,topic:"os"},
+  {t:"os.remove()",d:"Deletes a file by name or path. Raises FileNotFoundError if it is not there.",ex:"import os\nos.remove('temp.txt')",lv:2,topic:"os"},
+  {t:"os.path.exists()",d:"Returns True if the path exists, False if it does not. Use it before deleting.",ex:"import os\nif os.path.exists('f.txt'):\n    os.remove('f.txt')",lv:2,topic:"os"},
+  {t:"FileNotFoundError",d:"Raised when you open in 'r' (or remove) a file that does not exist.",ex:"open('missing.txt', 'r')\n# FileNotFoundError",lv:2,topic:"Errors"},
+  {t:"Default mode",d:"open(path) with no mode means read text: mode 'r' and text mode 't' are the defaults.",ex:"open('f.txt')          # same as\nopen('f.txt', 'rt')",lv:2,topic:"Modes"},
+  {t:"writelines()",d:"Writes every string from a list into the file. It does NOT add newlines for you.",ex:"lines = ['a\\n', 'b\\n']\nf.writelines(lines)",lv:2,topic:"Files"},
+
+  /* ---------- PRO ---------- */
+  {t:"'r+' mode",d:"Read AND write. The file must already exist. It is NOT truncated; the cursor starts at the beginning, so writing overwrites from there.",ex:"with open('f.txt', 'r+') as f:\n    old = f.read()\n    f.write('extra')",lv:3,topic:"Modes"},
+  {t:"'w+' mode",d:"Read AND write, but it TRUNCATES the file to empty first (and creates it if missing).",ex:"with open('f.txt', 'w+') as f:\n    f.write('new')\n    f.seek(0)\n    print(f.read())",lv:3,topic:"Modes"},
+  {t:"'a+' mode",d:"Read AND append: creates the file if missing and writes always go to the end.",ex:"with open('log.txt', 'a+') as f:\n    f.write('line\\n')",lv:3,topic:"Modes"},
+  {t:"'x' exclusive mode",d:"Create a new file for writing, but FAIL with FileExistsError if it already exists.",ex:"with open('once.txt', 'x') as f:\n    f.write('first time only')",lv:3,topic:"Modes"},
+  {t:"seek()",d:"Moves the cursor. seek(0) jumps to the start; seek(0, 2) jumps to the end of the file.",ex:"with open('f.txt', 'r+') as f:\n    f.seek(0, 2)   # go to end\n    f.write('appended')",lv:3,topic:"Files"},
+  {t:"tell()",d:"Returns the current cursor position (in bytes) inside the file.",ex:"with open('f.txt') as f:\n    f.read(3)\n    print(f.tell())   # 3",lv:3,topic:"Files"},
+  {t:"encoding",d:"Text files are decoded with an encoding. Pass encoding='utf-8' to be explicit and portable.",ex:"open('f.txt', 'r', encoding='utf-8')",lv:3,topic:"Files"},
+  {t:"try / except FileNotFoundError",d:"Safely handle a missing file instead of crashing.",ex:"try:\n    with open('f.txt') as f:\n        print(f.read())\nexcept FileNotFoundError:\n    print('no file')",lv:3,topic:"Errors"},
+  {t:"os.path.isfile()",d:"True only if the path exists AND is a file (not a folder). Stricter than exists().",ex:"import os\nos.path.isfile('data.txt')   # True/False",lv:3,topic:"os"},
+  {t:"os.rename()",d:"Renames or moves a file from one path to another.",ex:"import os\nos.rename('old.txt', 'new.txt')",lv:3,topic:"os"},
+  {t:"str.split()",d:"Splits a string into a list of words on whitespace. Key tool for word-counting a file.",ex:"text = 'a b a c'\nwords = text.split()\n# ['a','b','a','c']",lv:3,topic:"Files"},
+  {t:"Two files in one with",d:"You can open several files in a single with statement, separated by commas.",ex:"with open('a.txt') as src, open('b.txt','w') as dst:\n    dst.write(src.read())",lv:3,topic:"Files"},
+];
+
+/* ============================== QUIZ ============================== */
+const QUIZ = {
+1:[
+  {q:"What does <code>open('data.txt', 'r')</code> do?",o:["Deletes the file","Opens it for reading","Opens it for writing","Renames it"],a:1,e:"'r' opens an existing file in read mode."},
+  {q:"Which mode ERASES the old contents of a file?",o:["'r'","'a'","'w'","'x'"],a:2,e:"'w' truncates the file, wiping any existing content."},
+  {q:"Which mode ADDS text to the end and keeps the old content?",o:["'w'","'a'","'r'","'x'"],a:1,e:"'a' (append) writes to the end without erasing."},
+  {q:"What does <code>f.write('Hi')</code> do?",o:["Reads 'Hi'","Writes the string 'Hi' into the file","Deletes 'Hi'","Prints 'Hi' to screen"],a:1,e:"write() puts the given string into the open file."},
+  {q:"<code>f.read()</code> returns the file's contents as a:",o:["list","number","single string","dictionary"],a:2,e:"read() returns the whole file as one string."},
+  {q:"Why do we call <code>close()</code>?",o:["To open the file","To save changes and free the resource","To read faster","To rename the file"],a:1,e:"close() flushes data to disk and releases the file."},
+  {q:"If <code>note.txt</code> does not exist, <code>open('note.txt', 'w')</code> will:",o:["raise an error","create the file","do nothing","delete a folder"],a:1,e:"Write mode auto-creates a missing file."},
+  {q:"What ends a line inside a text file?",o:["\\t","\\n","end","a space"],a:1,e:"The newline escape \\n starts a new line."},
+  {q:"Does <code>write()</code> add a newline automatically?",o:["Yes, always","No, you add \\n yourself","Only in 'a' mode","Only for numbers"],a:1,e:"write() writes exactly what you give it; add \\n yourself."},
+  {q:"The first argument to <code>open()</code> is the:",o:["mode","file path","content","encoding"],a:1,e:"open(path, mode): path comes first."},
+  {q:"Which line reads and prints a file's contents?",o:["print(open('f.txt','w').read())","print(open('f.txt','r').read())","open('f.txt').write()","read('f.txt')"],a:1,e:"Open in 'r', call read(), then print the result."},
+  {q:"After <code>f = open('a.txt','w')</code>, what type is <code>f</code>?",o:["a string","a file object","a list","a number"],a:1,e:"open() returns a file object you act on with methods."},
+],
+2:[
+  {q:"What is the main benefit of a <code>with</code> statement?",o:["It reads faster","It closes the file automatically","It deletes the file","It skips errors"],a:1,e:"with closes the file for you at the end of the block."},
+  {q:"<code>with open('f.txt', 'w') as f: f.read()</code> raises:",o:["FileNotFoundError","io.UnsupportedOperation: not readable","SyntaxError","nothing"],a:1,e:"You cannot read a file opened only for writing."},
+  {q:"<code>readlines()</code> returns:",o:["one string","one line","a list of lines","the line count"],a:2,e:"readlines() gives a list where each item is a line."},
+  {q:"<code>readline()</code> returns:",o:["all lines","a single line","a list","the file size"],a:1,e:"readline() reads just the next line."},
+  {q:"Best way to read a huge file line by line:",o:["f.read()","for line in f:","f.readlines()[0]","open twice"],a:1,e:"Iterating the file object reads one line at a time (memory-friendly)."},
+  {q:"Which safely removes a file only if it is there?",o:["os.remove('f.txt')","if os.path.exists('f.txt'): os.remove('f.txt')","open('f.txt','d')","del f.txt"],a:1,e:"Check existence first to avoid FileNotFoundError."},
+  {q:"<code>os.path.exists('f.txt')</code> returns:",o:["the file text","True or False","the file size","an error"],a:1,e:"It returns a boolean: True if the path exists."},
+  {q:"Removing a file that does not exist raises:",o:["ValueError","FileNotFoundError","KeyError","nothing"],a:1,e:"os.remove on a missing file raises FileNotFoundError."},
+  {q:"<code>open('f.txt')</code> with no mode means:",o:["write","append","read text","binary"],a:2,e:"The default mode is 'r' in text mode."},
+  {q:"What does <code>line.strip()</code> remove from a file line?",o:["all letters","the trailing newline and spaces","the first word","numbers"],a:1,e:"strip() trims surrounding whitespace, including \\n."},
+  {q:"Which module deletes files and checks existence?",o:["sys","math","os","random"],a:2,e:"The os module provides remove() and path.exists()."},
+  {q:"REVIEW: which mode keeps old content and adds to the end?",o:["'w'","'a'","'r'","'x'"],a:1,e:"'a' appends without erasing (review from Basic)."},
+  {q:"REVIEW: <code>f.read()</code> returns the file as a:",o:["list","single string","number","dict"],a:1,e:"read() returns one big string (review from Basic)."},
+],
+3:[
+  {q:"How do <code>'r+'</code> and <code>'w+'</code> differ?",o:["They are identical","'w+' truncates first, 'r+' does not","'r+' truncates first","Neither can read"],a:1,e:"'w+' empties the file; 'r+' keeps content and needs the file to exist."},
+  {q:"<code>open('once.txt', 'x')</code> when the file already exists raises:",o:["FileNotFoundError","FileExistsError","ValueError","nothing"],a:1,e:"'x' is exclusive creation: it fails if the file exists."},
+  {q:"<code>f.seek(0, 2)</code> moves the cursor to the:",o:["start","middle","end of the file","previous line"],a:2,e:"Offset 0 from whence 2 (end) puts the cursor at the file's end."},
+  {q:"Which opens a file that MUST already exist, for both reading and writing?",o:["'w+'","'r+'","'a'","'x'"],a:1,e:"'r+' is read+write and does not create the file."},
+  {q:"To turn a line of text into a list of words you use:",o:[".join()",".split()",".read()",".strip()"],a:1,e:"split() breaks a string into words on whitespace."},
+  {q:"What does this print?<br><code>with open('f.txt','w') as f:\n    f.write('ab')\nwith open('f.txt') as f:\n    print(len(f.read()))</code>",o:["0","1","2","error"],a:2,e:"'ab' has length 2 when read back."},
+  {q:"Safest way to read a file that might be missing:",o:["ignore it","try/except FileNotFoundError","open in 'w'","use split()"],a:1,e:"Wrap the read in try/except FileNotFoundError."},
+  {q:"<code>os.path.isfile('docs')</code> differs from <code>exists</code> because it is True only when the path is:",o:["a folder","a file","empty","hidden"],a:1,e:"isfile() is True only for an actual file, not a directory."},
+  {q:"After <code>f.read(4)</code>, <code>f.tell()</code> is likely:",o:["0","4","the file size","-1"],a:1,e:"Reading 4 characters advances the cursor to position 4."},
+  {q:"What does <code>writelines(['a\\n','b\\n'])</code> put in the file?",o:["a b","a then b on two lines","['a','b']","one line ab"],a:1,e:"It writes each string as-is; the \\n you included make two lines."},
+  {q:"This copies a file. Fill the gap:<br><code>with open('a.txt') as s, open('b.txt','w') as d:\n    d.write(______)</code>",o:["d.read()","s.read()","'a.txt'","s.write()"],a:1,e:"Read the source with s.read() and write it into the destination."},
+  {q:"REVIEW: reading a file opened in 'w' raises:",o:["FileNotFoundError","not readable","SyntaxError","nothing"],a:1,e:"'w' is write-only, so read() is unsupported (review from Core)."},
+  {q:"REVIEW: which os call checks a path before deleting?",o:["os.remove","os.path.exists","os.write","os.open"],a:1,e:"os.path.exists() returns True/False (review from Core)."},
+],
+};
+
+/* MINI TEST — TYPE-IN answers (code), cumulative. types: code, fill, match, +review flag */
+const MINI = {
+1:{note:"Basic \u00b7 opening, writing, reading, closing. Short completions \u2014 fresh items each replay.",
+  items:[
+   {type:"code", q:"Complete so the file opens in READ mode:",
+     code:"f = open('note.txt', \u25a2)", answers:["'r'","\"r\"","r"], hint:"read mode letter", e:"'r' opens a file for reading."},
+   {type:"code", q:"Complete so the file opens in WRITE mode:",
+     code:"f = open('note.txt', \u25a2)", answers:["'w'","\"w\"","w"], hint:"write mode letter", e:"'w' opens (and erases) a file for writing."},
+   {type:"code", q:"Add the method that puts text into the file:",
+     code:"f.\u25a2('Hello')", answers:["write","write()"], hint:"opposite of read", e:"write() writes a string into the open file."},
+   {type:"code", q:"Add the method that reads the whole file:",
+     code:"text = f.\u25a2()", answers:["read","read()"], hint:"returns one string", e:"read() returns the entire file as a string."},
+   {type:"code", q:"Add the call that closes the connection:",
+     code:"f.\u25a2()", answers:["close","close()"], hint:"frees the file", e:"close() flushes and releases the file."},
+   {type:"fill", q:"Which mode ADDS to the end without erasing? Type the one-letter mode in quotes.",
+     answers:["'a'","\"a\"","a"], hint:"append", e:"'a' appends to the end of the file."},
+   {type:"fill", q:"What escape sequence starts a NEW LINE inside a file? Type it.",
+     answers:["\\n","\\\\n"], hint:"backslash n", e:"\\n is the newline escape sequence."},
+   {type:"code", q:"Complete so the file is opened in APPEND mode:",
+     code:"f = open('log.txt', \u25a2)", answers:["'a'","\"a\"","a"], hint:"append", e:"'a' opens the file to add text at the end."},
+   {type:"fill", q:"True/False: opening a missing file in 'w' creates it. Type True or False.",
+     answers:["true"], hint:"write auto-creates", e:"Write mode creates the file if it does not exist."},
+   {type:"match", q:"Match each mode to what it does:",
+     pairs:[["'r'","read an existing file"],["'w'","erase then write"],["'a'","add to the end"],["close()","end the connection"]],
+     e:"'r' reads, 'w' overwrites, 'a' appends, close() releases the file."},
+   {type:"code", q:"Complete so 'data.txt' is opened for reading and printed:",
+     code:"f = open('data.txt', 'r')\nprint(f.\u25a2())", answers:["read","read()"], hint:"whole file", e:"read() returns the content, print shows it."},
+  ]},
+2:{note:"Core \u00b7 with statement, os module, reading lines \u2014 with a review from Basic.",
+  items:[
+   {type:"code", q:"Complete the context manager header:",
+     code:"\u25a2 open('note.txt', 'w') as f:\n    f.write('hi')", answers:["with"], hint:"auto-closing keyword", e:"with opens the file and closes it automatically."},
+   {type:"code", q:"Complete so the file is imported-module removed:",
+     code:"import os\nos.\u25a2('old.txt')", answers:["remove","remove()"], hint:"delete a file", e:"os.remove() deletes the file."},
+   {type:"code", q:"Complete the existence check before deleting:",
+     code:"if os.path.\u25a2('f.txt'):\n    os.remove('f.txt')", answers:["exists","exists()"], hint:"returns True/False", e:"os.path.exists() guards the delete."},
+   {type:"code", q:"Add the method that returns a LIST of all lines:",
+     code:"lines = f.\u25a2()", answers:["readlines","readlines()"], hint:"plural", e:"readlines() returns a list of lines."},
+   {type:"code", q:"Add the method that reads just ONE line:",
+     code:"first = f.\u25a2()", answers:["readline","readline()"], hint:"singular", e:"readline() reads the next single line."},
+   {type:"code", q:"Complete the loop that reads a file line by line:",
+     code:"for line \u25a2 f:\n    print(line.strip())", answers:["in"], hint:"loop keyword", e:"Iterating a file object yields one line per pass."},
+   {type:"fill", q:"Reading a file opened in 'w' raises io.UnsupportedOperation: ____. Type the missing word.",
+     answers:["not readable","notreadable","readable"], hint:"cannot read a write file", e:"Write mode is not readable."},
+   {type:"code", q:"Complete so trailing newline/space is removed from a line:",
+     code:"clean = line.\u25a2()", answers:["strip","strip()"], hint:"trims whitespace", e:"strip() removes surrounding whitespace including \\n."},
+   {type:"fill", q:"REVIEW: which mode erases old content? Type the one-letter mode in quotes.",
+     answers:["'w'","\"w\"","w"], review:true, e:"'w' truncates the file (review from Basic)."},
+   {type:"fill", q:"Which module provides remove() and path.exists()? Type its name.",
+     answers:["os"], hint:"two letters", e:"The os module handles file-system operations."},
+   {type:"match", q:"Match each call to its result:",
+     pairs:[["read()","one big string"],["readlines()","a list of lines"],["with","auto-close file"],["os.path.exists()","True or False"]],
+     e:"read() = string, readlines() = list, with = auto-close, exists() = boolean."},
+  ]},
+3:{note:"Pro \u00b7 r+/w+/x, seek, safe reads, word counting \u2014 plus reviews.",
+  items:[
+   {type:"fill", q:"REVIEW: which os call returns True/False for a path? Type it (with os.path).",
+     answers:["os.path.exists","os.path.exists()","exists"], review:true, e:"os.path.exists() (review from Core)."},
+   {type:"code", q:"Complete so the file opens for BOTH read and write WITHOUT erasing (file must exist):",
+     code:"with open('f.txt', \u25a2) as f:\n    data = f.read()", answers:["'r+'","\"r+\"","r+"], hint:"read plus", e:"'r+' is read+write and does not truncate."},
+   {type:"code", q:"Complete the mode that TRUNCATES then allows read+write:",
+     code:"with open('f.txt', \u25a2) as f:\n    f.write('new')", answers:["'w+'","\"w+\"","w+"], hint:"write plus", e:"'w+' empties the file, then allows read+write."},
+   {type:"code", q:"Complete the EXCLUSIVE-create mode (error if it exists):",
+     code:"with open('once.txt', \u25a2) as f:\n    f.write('first')", answers:["'x'","\"x\"","x"], hint:"exclusive", e:"'x' creates a new file or raises FileExistsError."},
+   {type:"code", q:"Complete so the cursor jumps to the END of the file:",
+     code:"f.seek(0, \u25a2)", answers:["2"], hint:"whence for end", e:"seek(0, 2) moves to the end of the file."},
+   {type:"code", q:"Complete so a string becomes a list of words:",
+     code:"words = text.\u25a2()", answers:["split","split()"], hint:"on whitespace", e:"split() returns a list of words."},
+   {type:"code", q:"Complete the exception type for a missing file:",
+     code:"try:\n    open('f.txt')\nexcept \u25a2:\n    print('no file')", answers:["FileNotFoundError"], hint:"missing file", e:"FileNotFoundError is raised for a missing file in read mode."},
+   {type:"fill", q:"How many characters are read back?<br>write('abcd') to a fresh file, then len(read()). Type the number.",
+     answers:["4"], hint:"count them", e:"'abcd' has 4 characters."},
+   {type:"fill", q:"REVIEW: which method returns a list of lines? Type it.",
+     answers:["readlines","readlines()"], review:true, e:"readlines() (review from Core)."},
+   {type:"code", q:"Complete so both files open in one statement (copy):",
+     code:"with open('a.txt') as s, open('b.txt','w') \u25a2 d:\n    d.write(s.read())", answers:["as"], hint:"binds the file name", e:"Each file needs its own 'as name' inside one with."},
+   {type:"fill", q:"'r+' and 'w+' are the same. True or False? Type it.",
+     answers:["false"], hint:"one truncates", e:"They differ: 'w+' truncates, 'r+' does not."},
+  ]},
+};
+
+/* ============================ CHEAT SHEET ============================ */
+const CHEAT_HTML = `
+<div class="sheet">
+  <h3><span class="dot" style="background:var(--blue)"></span>File I/O \u2014 the big idea</h3>
+  <p class="lead">A program's variables vanish when it ends. <b>Files</b> let you save data now and read it back later.</p>
+  <div class="codeblock"><span class="cm"># write now...</span>
+with open('note.txt', 'w') as f:
+    f.write('Hello')
+<span class="cm"># ...read back later</span>
+with open('note.txt', 'r') as f:
+    print(f.read())   <span class="cm"># Hello</span></div>
+  <div class="note">\u26a0\ufe0f Four core steps: <b>open</b> \u2192 do work (<b>read</b>/<b>write</b>) \u2192 <b>close</b>. The <b>with</b> statement handles the close for you.</div>
+</div>
+
+<div class="sheet">
+  <h3><span class="dot" style="background:var(--teal)"></span>open(path, mode)</h3>
+  <p class="lead">First argument is the <b>path</b> (relative or full). Second is the <b>mode</b>.</p>
+  <table class="ref">
+    <tr><td>'r'</td><td>read only \u00b7 file must exist \u00b7 cursor at start</td></tr>
+    <tr><td>'w'</td><td>write only \u00b7 <b>erases</b> old content \u00b7 creates if missing</td></tr>
+    <tr><td>'a'</td><td>append \u00b7 keeps content, writes at the <b>end</b> \u00b7 creates if missing</td></tr>
+    <tr><td>'x'</td><td>exclusive create \u00b7 <b>error</b> if the file already exists</td></tr>
+  </table>
+  <div class="note">\ud83d\udca1 Default is <span class="inline">open('f.txt')</span> = read text ('rt').</div>
+</div>
+
+<div class="sheet">
+  <h3><span class="dot" style="background:#1BA4B0"></span>Read &amp; write methods</h3>
+  <table class="ref">
+    <tr><td>write(s)</td><td>write string s (no auto newline \u2014 add \\n yourself)</td></tr>
+    <tr><td>writelines(list)</td><td>write every string in a list (no auto newline)</td></tr>
+    <tr><td>read()</td><td>whole file as one string</td></tr>
+    <tr><td>readline()</td><td>the next single line</td></tr>
+    <tr><td>readlines()</td><td>a list of all lines</td></tr>
+    <tr><td>for line in f</td><td>loop one line at a time (best for big files)</td></tr>
+  </table>
+  <div class="codeblock">with open('f.txt') as f:
+    for line in f:
+        print(line.strip())   <span class="cm"># strip() drops the \\n</span></div>
+</div>
+
+<div class="sheet">
+  <h3><span class="dot" style="background:var(--gold)"></span>The with statement (Objective 3.1.8)</h3>
+  <p class="lead">Opens the file, runs the block, then closes it automatically \u2014 even if an error is raised.</p>
+  <div class="codeblock"><span class="cm"># verbose way</span>
+f = open('note.txt', 'w')
+f.write('hi')
+f.close()
+
+<span class="cm"># cleaner way \u2014 close() is automatic</span>
+with open('note.txt', 'w') as f:
+    f.write('hi')</div>
+  <div class="note">\u26a0\ufe0f close() flushes buffered data to disk, frees the resource, and blocks further read/write.</div>
+</div>
+
+<div class="sheet">
+  <h3><span class="dot" style="background:var(--red)"></span>Common traps</h3>
+  <h4>Reading a write-only file</h4>
+  <div class="codeblock">with open('f.txt', 'w') as f:
+    f.read()
+<span class="cm"># io.UnsupportedOperation: not readable</span></div>
+  <h4>'w' erases everything</h4>
+  <div class="codeblock"><span class="cm"># old content is GONE the moment you open in 'w'</span>
+open('note.txt', 'w')</div>
+  <div class="note">\u26a0\ufe0f To keep old text and add more, use <b>'a'</b>, not 'w'.</div>
+</div>
+
+<div class="sheet">
+  <h3><span class="dot" style="background:var(--navy)"></span>Read + write modes</h3>
+  <table class="ref">
+    <tr><td>'r+'</td><td>read &amp; write \u00b7 file must exist \u00b7 <b>no</b> truncation</td></tr>
+    <tr><td>'w+'</td><td>read &amp; write \u00b7 <b>truncates</b> first \u00b7 creates if missing</td></tr>
+    <tr><td>'a+'</td><td>read &amp; append \u00b7 writes go to the end \u00b7 creates if missing</td></tr>
+  </table>
+  <div class="codeblock"><span class="cm"># jump to the end, then append</span>
+with open('log.txt', 'r+') as f:
+    f.seek(0, 2)
+    f.write('new line\\n')</div>
+  <div class="note">\u26a0\ufe0f <b>'r+' and 'w+' are NOT the same</b> \u2014 only 'w+' erases the file first.</div>
+</div>
+
+<div class="sheet">
+  <h3><span class="dot" style="background:var(--blue)"></span>The os module (check &amp; delete)</h3>
+  <table class="ref">
+    <tr><td>os.remove(path)</td><td>delete a file \u00b7 FileNotFoundError if missing (3.1.7)</td></tr>
+    <tr><td>os.path.exists(path)</td><td>True / False (3.1.6)</td></tr>
+    <tr><td>os.path.isfile(path)</td><td>True only if it is a file</td></tr>
+    <tr><td>os.rename(a, b)</td><td>rename / move a file</td></tr>
+  </table>
+  <div class="codeblock">import os
+if os.path.exists('temp.txt'):
+    os.remove('temp.txt')
+else:
+    print('nothing to delete')</div>
+  <div class="note">\ud83d\udca1 Good practice: always <b>check existence</b> before deleting.</div>
+</div>
+
+<div class="sheet">
+  <h3><span class="dot" style="background:var(--teal)"></span>Objectives &amp; safe reading</h3>
+  <p class="lead">Domain 3 \u00b7 3.1 Construct and analyze code segments that perform file input and output.</p>
+  <table class="ref">
+    <tr><td>3.1.1 open</td><td>connect to a file</td></tr>
+    <tr><td>3.1.2 close</td><td>release it</td></tr>
+    <tr><td>3.1.3 read</td><td>read data</td></tr>
+    <tr><td>3.1.4 write</td><td>write data</td></tr>
+    <tr><td>3.1.5 append</td><td>add to the end</td></tr>
+    <tr><td>3.1.6 check existence</td><td>os.path.exists</td></tr>
+    <tr><td>3.1.7 delete</td><td>os.remove</td></tr>
+    <tr><td>3.1.8 with</td><td>auto-close</td></tr>
+  </table>
+  <div class="codeblock">try:
+    with open('f.txt') as f:
+        print(f.read())
+except FileNotFoundError:
+    print('file not found')</div>
+</div>`;
+
+/* ====================== WRITE THE CODE ====================== */
+/* kind: 'write' (free multi-line, graded by required tokens) or 'indent' (re-indent the given code).
+   olympiad:true marks a bigger "build most of the program" task. */
+const WR = {
+1:[
+  {kind:'write', q:"Open 'note.txt' in write mode, write the word Hello into it, then close the file.",
+   starter:"", need:["open('note.txt'","'w'",".write('hello')",".close()"],
+   sol:"f = open('note.txt', 'w')\nf.write('Hello')\nf.close()",
+   e:"Open in 'w', write the string, then close() to flush and release the file."},
+
+  {kind:'write', q:"Use a with statement to write the text 'Saved!' into 'data.txt'.",
+   starter:"", need:["with open('data.txt'","'w'","as","write('saved!')"],
+   sol:"with open('data.txt', 'w') as f:\n    f.write('Saved!')",
+   e:"with opens the file and closes it automatically after the block."},
+
+  {kind:'indent', q:"This code lost its indentation. Re-type it so the write is INSIDE the with block.",
+   sol:"with open('note.txt', 'w') as f:\n    f.write('Hello')",
+   e:"The write line belongs to the with block, so it must be indented."},
+
+  {kind:'write', q:"Open 'note.txt' for reading with a with statement, read it, and print the contents.",
+   starter:"", need:["with open('note.txt'","'r'","as","print(","read()"],
+   sol:"with open('note.txt', 'r') as f:\n    print(f.read())",
+   e:"Open in 'r', call read() to get the text, and print it."},
+
+  {kind:'write', q:"Append the line 'New entry' (with a newline) to the end of 'log.txt' using with.",
+   starter:"", need:["with open('log.txt'","'a'","as","write('new entry\\n')"],
+   sol:"with open('log.txt', 'a') as f:\n    f.write('New entry\\n')",
+   e:"'a' adds to the end without erasing; \\n starts a new line."},
+
+  {kind:'indent', q:"Re-indent this read block so print is inside the with.",
+   sol:"with open('data.txt', 'r') as f:\n    text = f.read()\n    print(text)",
+   e:"Both the read and the print are inside the with block."},
+
+  {kind:'write', q:"Ask the user for a message with input(), then save it to 'msg.txt' using with.",
+   starter:"", need:["input(","with open('msg.txt'","'w'","write("],
+   sol:"message = input('Message: ')\nwith open('msg.txt', 'w') as f:\n    f.write(message)",
+   e:"Read the message first, then write the variable into the file."},
+
+  {kind:'write', q:"Write two lines into 'poem.txt' so the file contains two separate lines.",
+   starter:"", need:["open('poem.txt'","'w'","\\n"],
+   sol:"with open('poem.txt', 'w') as f:\n    f.write('line one\\n')\n    f.write('line two\\n')",
+   e:"Each write ends with \\n so the lines are separated."},
+
+  {kind:'indent', q:"Re-indent so the loop writes each number 0-4 on its own line, inside the with block.",
+   sol:"with open('nums.txt', 'w') as f:\n    for i in range(5):\n        f.write(str(i) + '\\n')",
+   e:"for is inside the with (one level); the write is inside the for (two levels)."},
+
+  {kind:'write', q:"Import os and delete the file 'temp.txt'.",
+   starter:"", need:["import os","os.remove('temp.txt')"],
+   sol:"import os\nos.remove('temp.txt')",
+   e:"os.remove() deletes the named file."},
+
+  {kind:'write', olympiad:true, q:"OLYMPIAD: read 'note.txt' and print it line by line, using a for loop over the file.",
+   starter:"", need:["with open('note.txt'","for","in","print("],
+   sol:"with open('note.txt', 'r') as f:\n    for line in f:\n        print(line.strip())",
+   e:"Looping the file object yields one line per pass; strip() drops the trailing \\n."},
+],
+2:[
+  {kind:'write', q:"Delete 'old.txt' but only if it exists (use os).",
+   starter:"import os\n", need:["if os.path.exists('old.txt')","os.remove('old.txt')"],
+   sol:"import os\nif os.path.exists('old.txt'):\n    os.remove('old.txt')",
+   e:"Check existence first so os.remove never raises FileNotFoundError."},
+
+  {kind:'indent', q:"Re-indent so the remove runs only inside the if.",
+   sol:"if os.path.exists('f.txt'):\n    os.remove('f.txt')\nelse:\n    print('no file')",
+   e:"os.remove is inside the if; the else prints when the file is missing."},
+
+  {kind:'write', q:"Read every line of 'data.txt' into a list and print how many lines there are.",
+   starter:"", need:["with open('data.txt'","readlines()","len(","print("],
+   sol:"with open('data.txt', 'r') as f:\n    lines = f.readlines()\nprint(len(lines))",
+   e:"readlines() returns a list; len() gives the line count."},
+
+  {kind:'write', q:"Open 'log.txt' for reading and print only its FIRST line.",
+   starter:"", need:["with open('log.txt'","readline()","print("],
+   sol:"with open('log.txt', 'r') as f:\n    print(f.readline())",
+   e:"readline() returns just the next single line."},
+
+  {kind:'write', q:"Read 'note.txt' safely: if it is missing, print 'not found' instead of crashing.",
+   starter:"", need:["try","with open('note.txt'","read()","except FileNotFoundError","print('not found')"],
+   sol:"try:\n    with open('note.txt', 'r') as f:\n        print(f.read())\nexcept FileNotFoundError:\n    print('not found')",
+   e:"try/except FileNotFoundError handles the missing-file case."},
+
+  {kind:'indent', q:"Re-indent this loop so each stripped line prints inside the with.",
+   sol:"with open('data.txt', 'r') as f:\n    for line in f:\n        print(line.strip())",
+   e:"The for is inside the with; the print is inside the for \u2014 two indent levels."},
+
+  {kind:'write', olympiad:true, q:"OLYMPIAD: given a list of names, write each name on its own line into 'names.txt'.",
+   starter:"names = ['Ann', 'Bob', 'Cara']\n", need:["with open('names.txt'","'w'","for","in names","write(","\\n"],
+   sol:"names = ['Ann', 'Bob', 'Cara']\nwith open('names.txt', 'w') as f:\n    for name in names:\n        f.write(name + '\\n')",
+   e:"Loop the list and write each name followed by \\n so they land on separate lines."},
+
+  {kind:'write', q:"Count the characters in 'story.txt' and print the number.",
+   starter:"", need:["with open('story.txt'","read()","len(","print("],
+   sol:"with open('story.txt', 'r') as f:\n    text = f.read()\nprint(len(text))",
+   e:"read() returns the whole string; len() counts its characters."},
+
+  {kind:'indent', q:"Fix the indentation of this safe-read try/except.",
+   sol:"try:\n    with open('f.txt') as f:\n        print(f.read())\nexcept FileNotFoundError:\n    print('missing')",
+   e:"The with is inside try; its body is indented one more level; except is back at the left."},
+
+  {kind:'write', olympiad:true, q:"OLYMPIAD: ask for a file name (without .txt), add '.txt', and if that file exists print its contents, else print that it does not exist.",
+   starter:"import os\n", need:["input(","+ '.txt'","if os.path.exists(","read()","else","print("],
+   sol:"import os\nname = input('File name: ')\npath = name + '.txt'\nif os.path.exists(path):\n    with open(path, 'r') as f:\n        print(f.read())\nelse:\n    print('does not exist')",
+   e:"Build the path, guard with os.path.exists, then read and print or report the miss."},
+
+  {kind:'write', q:"Add the line 'done' to the end of 'log.txt' without erasing what is already there.",
+   starter:"", need:["open('log.txt'","'a'","write('done')"],
+   sol:"with open('log.txt', 'a') as f:\n    f.write('done')",
+   e:"Append mode 'a' keeps existing content and adds at the end."},
+],
+3:[
+  {kind:'write', olympiad:true, q:"OLYMPIAD (Fast Note - add): ask for a note and a file name, then save the note into that file (overwrite mode).",
+   starter:"", need:["input(","input(","with open(","'w'","write("],
+   sol:"note = input('Write a note: ')\nfile_name = input('File name: ')\nwith open(file_name, 'w') as f:\n    f.write(note)",
+   e:"Read the note and the file name, then write the note into that file in 'w' mode."},
+
+  {kind:'write', olympiad:true, q:"OLYMPIAD (Fast Note - append): ask for a file name (without .txt) and, if the file exists, append a new note to its END using seek; otherwise print that it does not exist.",
+   starter:"import os\n", need:["input(","+ '.txt'","if os.path.exists(","'r+'","seek(0, 2)","write(","else","print("],
+   sol:"import os\nname = input('Which file (no .txt): ')\npath = name + '.txt'\nif os.path.exists(path):\n    new_note = input('New note: ')\n    with open(path, 'r+') as f:\n        f.seek(0, 2)\n        f.write(new_note + '\\n')\nelse:\n    print('does not exist')",
+   e:"Guard with exists(); open 'r+', jump to the end with seek(0, 2), then write the new note."},
+
+  {kind:'write', olympiad:true, q:"OLYMPIAD (word count): read 'text.txt', count how many times the word 'python' appears, and save the count into 'result.txt'. Use split().",
+   starter:"", need:["with open('text.txt'","read()","split()","count('python')","with open('result.txt'","'w'","write("],
+   sol:"with open('text.txt', 'r') as f:\n    words = f.read().split()\ncount = words.count('python')\nwith open('result.txt', 'w') as f:\n    f.write(str(count))",
+   e:"split() turns the text into a word list; count() counts matches; write the number (as a string) to the result file."},
+
+  {kind:'write', olympiad:true, q:"OLYMPIAD: count how many lines are in 'data.txt' by looping, and print the total.",
+   starter:"", need:["count = 0","with open('data.txt'","for","in","count += 1","print(count)"],
+   sol:"count = 0\nwith open('data.txt', 'r') as f:\n    for line in f:\n        count += 1\nprint(count)",
+   e:"An accumulator adds 1 per line as the for loop walks the file."},
+
+  {kind:'indent', q:"Re-indent this check-and-delete program (if / os.remove / else / print).",
+   sol:"import os\nif os.path.exists('f.txt'):\n    os.remove('f.txt')\nelse:\n    print('nothing to delete')",
+   e:"os.remove is inside the if; print is inside the else; both one level in."},
+
+  {kind:'write', olympiad:true, q:"OLYMPIAD (copy): copy everything from 'source.txt' into 'backup.txt', opening both files in ONE with statement.",
+   starter:"", need:["with open('source.txt'","open('backup.txt'","'w'","as","read()","write("],
+   sol:"with open('source.txt', 'r') as src, open('backup.txt', 'w') as dst:\n    dst.write(src.read())",
+   e:"Open both files in one with; read the source and write it into the destination."},
+
+  {kind:'write', olympiad:true, q:"OLYMPIAD (sum a file): 'nums.txt' has one integer per line. Read them, add them up, and write the total to 'total.txt'.",
+   starter:"", need:["total = 0","with open('nums.txt'","for","in","int(","total +=","with open('total.txt'","'w'","write(str("],
+   sol:"total = 0\nwith open('nums.txt', 'r') as f:\n    for line in f:\n        total += int(line)\nwith open('total.txt', 'w') as f:\n    f.write(str(total))",
+   e:"Cast each line to int, accumulate, then write the total (as a string) to the output file."},
+
+  {kind:'indent', q:"Re-indent this nested read: a for loop inside a with, printing each stripped line.",
+   sol:"with open('log.txt', 'r') as f:\n    for line in f:\n        clean = line.strip()\n        print(clean)",
+   e:"for is inside with (one level); the two body lines are inside for (two levels)."},
+
+  {kind:'write', olympiad:true, q:"OLYMPIAD (mini menu): loop forever; ask for action 1 or 2; on 1 write a note to 'note.txt', on 2 print the file. (Use break is not required.)",
+   starter:"", need:["while True","input(","if","== '1'","open('note.txt'","'w'","write(","== '2'","'r'","read()"],
+   sol:"while True:\n    action = input('1 add, 2 read: ')\n    if action == '1':\n        note = input('Note: ')\n        with open('note.txt', 'w') as f:\n            f.write(note)\n    elif action == '2':\n        with open('note.txt', 'r') as f:\n            print(f.read())",
+   e:"A while True menu routes to write or read depending on the chosen action."},
+
+  {kind:'write', olympiad:true, q:"OLYMPIAD (word frequency): read 'text.txt', split into words, and write each unique word and its count to 'freq.txt' as 'word: count' lines. Use a dictionary.",
+   starter:"", need:["with open('text.txt'","split()","counts","for","in words","counts[","with open('freq.txt'","'w'","write("],
+   sol:"with open('text.txt', 'r') as f:\n    words = f.read().split()\ncounts = {}\nfor w in words:\n    counts[w] = counts.get(w, 0) + 1\nwith open('freq.txt', 'w') as f:\n    for word in counts:\n        f.write(word + ': ' + str(counts[word]) + '\\n')",
+   e:"Build a dict with get() defaulting to 0, then write each word:count pair on its own line."},
+
+  {kind:'write', q:"Create 'once.txt' with exclusive mode so it errors if it already exists; if it does, print 'already exists'.",
+   starter:"", need:["try","open('once.txt'","'x'","write(","except FileExistsError","print('already exists')"],
+   sol:"try:\n    with open('once.txt', 'x') as f:\n        f.write('first time')\nexcept FileExistsError:\n    print('already exists')",
+   e:"'x' is exclusive creation; catch FileExistsError when the file is already present."},
+],
+};
+
+/* ============================== ENGINE ============================== */
+let GLOBAL_LV = 1;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+const DECKS={};
+function shuf(n){const a=[...Array(n).keys()];shuffle(a);return a;}
+function drawRun(pool,key,runSize){
+  runSize=Math.min(runSize,pool.length);
+  let st=DECKS[key];
+  if(!st||st.n!==pool.length){st={n:pool.length,order:shuf(pool.length),cur:0,last:-1};DECKS[key]=st;}
+  if(st.cur+runSize>st.order.length){
+    st.order=shuf(pool.length);
+    if(pool.length>1&&st.order[0]===st.last){[st.order[0],st.order[1]]=[st.order[1],st.order[0]];}
+    st.cur=0;
+  }
+  const idx=st.order.slice(st.cur,st.cur+runSize);
+  st.cur+=runSize; st.last=idx[idx.length-1];
+  return idx.map(i=>pool[i]);
+}
+function go(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='cheat') $('cheatGrid').innerHTML = CHEAT_HTML;
+  if(id==='flash') initFlash(GLOBAL_LV);
+  if(id==='quiz') initQuiz(GLOBAL_LV);
+  if(id==='mini') initMini(GLOBAL_LV);
+  if(id==='adv') initAdv(GLOBAL_LV);
+  if(id==='wr') initWr(GLOBAL_LV);
+}
+
+/* global difficulty chips on home set the starting level everywhere */
+$('levelChips').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  GLOBAL_LV=+b.dataset.lv;
+  $('levelChips').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  b.classList.add('on');
+  syncChips('fcLevel',GLOBAL_LV); syncChips('qzLevel',GLOBAL_LV); syncChips('mtLevel',GLOBAL_LV); syncChips('avLevel',GLOBAL_LV); syncChips('wrLevel',GLOBAL_LV);
+});
+function syncChips(id,lv){
+  const box=$(id); if(!box)return;
+  box.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',+c.dataset.lv===lv));
+}
+
+/* -------- FLASHCARDS -------- */
+let fcDeck=[], fcIdx=0, fcLv=1;
+function initFlash(lv){ fcLv=lv; syncChips('fcLevel',lv); buildDeck(); }
+function buildDeck(){
+  fcDeck=FLASH.filter(c=>c.lv===fcLv);
+  fcIdx=0; renderCard();
+}
+$('fcLevel').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  fcLv=+b.dataset.lv; syncChips('fcLevel',fcLv); buildDeck();
+});
+function renderCard(){
+  const c=fcDeck[fcIdx]; if(!c)return;
+  $('flashCard').classList.remove('flip');
+  $('fcTerm').textContent=c.t;
+  $('fcDef').textContent=c.d;
+  const ex=$('fcEx');
+  if(c.ex){ex.style.display='block';ex.textContent=c.ex;} else {ex.style.display='none';}
+  const tag=$('fcTag');
+  tag.textContent = c.topic;
+  tag.className='lvtag l'+c.lv;
+  $('fcCount').textContent=(fcIdx+1)+' / '+fcDeck.length+' · '+c.topic;
+}
+function flip(){ $('flashCard').classList.toggle('flip'); }
+function nextCard(ev){ if(ev)ev.stopPropagation(); fcIdx=(fcIdx+1)%fcDeck.length; renderCard(); }
+function prevCard(ev){ if(ev)ev.stopPropagation(); fcIdx=(fcIdx-1+fcDeck.length)%fcDeck.length; renderCard(); }
+function speakCard(ev){
+  if(ev)ev.stopPropagation();
+  const c=fcDeck[fcIdx]; if(!c||!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const term=c.t.replace(/[()]/g,'').replace(/\//g,' or ');
+  const u=new SpeechSynthesisUtterance(term);
+  u.lang='en-GB'; u.rate=0.9;
+  const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=()=>{}; }
+document.addEventListener('keydown',e=>{
+  if(!$('flash').classList.contains('active'))return;
+  if(e.key==='ArrowRight')nextCard();
+  else if(e.key==='ArrowLeft')prevCard();
+  else if(e.key===' '){e.preventDefault();flip();}
+});
+
+/* -------- QUIZ -------- */
+let qzList=[], qzIdx=0, qzScore=0, qzLv=1, qzLocked=false;
+function initQuiz(lv){ qzLv=lv; syncChips('qzLevel',lv); startQuiz(); }
+$('qzLevel').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  qzLv=+b.dataset.lv; syncChips('qzLevel',qzLv); startQuiz();
+});
+function startQuiz(){ const pool=QUIZ[qzLv]; qzList=drawRun(pool,'qz'+qzLv,Math.max(5,Math.floor(pool.length/2))); qzIdx=0; qzScore=0; renderQuiz(); }
+function renderQuiz(){
+  qzLocked=false;
+  const q=qzList[qzIdx];
+  $('qzBar').style.width=((qzIdx)/qzList.length*100)+'%';
+  const opts=q.o.map((o,i)=>`<div class="opt mono-opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></div>`).join('');
+  $('qzBody').innerHTML=`
+    <div class="q-card">
+      <div class="q-meta"><span class="qtype">Multiple choice</span><span>Question ${qzIdx+1} / ${qzList.length}</span></div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts" id="qzOpts">${opts}</div>
+      <div class="explain" id="qzExp"></div>
+      <div class="q-foot"><span class="counter">Score: ${qzScore}</span><button class="rbtn" id="qzNext" style="display:none" onclick="quizNext()">Next →</button></div>
+    </div>`;
+  $('qzOpts').querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>answerQuiz(+o.dataset.i)));
+}
+function answerQuiz(i){
+  if(qzLocked)return; qzLocked=true;
+  const q=qzList[qzIdx];
+  const opts=$('qzOpts').querySelectorAll('.opt');
+  opts.forEach((o,idx)=>{ if(idx===q.a)o.classList.add('correct'); });
+  if(i===q.a){qzScore++;} else {opts[i].classList.add('wrong');}
+  const exp=$('qzExp'); exp.innerHTML='💡 '+q.e; exp.classList.add('show');
+  $('qzNext').style.display='inline-block';
+  $('qzNext').textContent = (qzIdx===qzList.length-1)?'See result →':'Next →';
+}
+function quizNext(){
+  if(qzIdx<qzList.length-1){qzIdx++;renderQuiz();}
+  else{ quizResult(); }
+}
+function quizResult(){
+  $('qzBar').style.width='100%';
+  const pct=Math.round(qzScore/qzList.length*100);
+  const msg = pct>=80?'Excellent — exam-ready! 🎯':pct>=50?'Good progress — review the misses.':'Keep practising — try the Cheat Sheet first.';
+  $('qzBody').innerHTML=`<div class="q-card result">
+    <div class="big">${qzScore}/${qzList.length}</div>
+    <div class="msg">${msg} (${pct}%)</div>
+    <button class="rbtn teal" onclick="startQuiz()">↻ Retry level</button>
+    <button class="rbtn ghost" onclick="go('home')" style="margin-left:8px">Home</button>
+  </div>`;
+}
+
+/* -------- MINI TEST -------- */
+let mtSet=[], mtIdx=0, mtScore=0, mtLv=1, mtLocked=false, mtTotal=0;
+function initMini(lv){ mtLv=lv; syncChips('mtLevel',lv); startMini(); }
+$('mtLevel').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  mtLv=+b.dataset.lv; syncChips('mtLevel',mtLv); startMini();
+});
+function startMini(){
+  const pool=MINI[mtLv].items;
+  mtSet=drawRun(pool,'mt'+mtLv,Math.max(5,Math.floor(pool.length/2)));
+  mtIdx=0; mtScore=0; mtTotal=mtSet.length;
+  $('mtNote').textContent=MINI[mtLv].note;
+  renderMini();
+}
+function normAns(s){return String(s).trim().toLowerCase().replace(/\s+/g,'').replace(/['"]/g,'');}
+function renderMini(){
+  mtLocked=false;
+  const it=mtSet[mtIdx];
+  $('mtBar').style.width=((mtIdx)/mtTotal*100)+'%';
+  if(it.type==='match') return renderMatch(it);
+  const isCode=it.type==='code';
+  const isReview=it.review;
+  const label=isCode?'Complete the code':isReview?'Review · type the answer':'Type the answer';
+  const cls=isCode?'code':isReview?'review':'fill';
+  let codeBlock='';
+  if(it.code){ codeBlock=`<div class="codeblock">${esc(it.code).replace('▢','<span style="color:var(--gold);font-weight:700">▢</span>')}</div>`; }
+  const hint = it.hint?`<div class="hintline">✏️ Type the missing part · hint: ${esc(it.hint)}</div>`:`<div class="hintline">✏️ Type your answer</div>`;
+  $('mtBody').innerHTML=`
+    <div class="q-card">
+      <div class="q-meta"><span class="qtype ${cls}">${label}</span><span>Item ${mtIdx+1} / ${mtTotal}</span></div>
+      <div class="q-text">${it.q}</div>
+      ${codeBlock}
+      <input class="ans-input" id="mtIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="answer…">
+      ${hint}
+      <div class="explain" id="mtExp"></div>
+      <div class="q-foot">
+        <span class="counter">Score: ${mtScore}</span>
+        <span>
+          <button class="rbtn ghost" id="mtCheck">Check</button>
+          <button class="rbtn red" id="mtNext" style="display:none" onclick="miniNext()">Next →</button>
+        </span>
+      </div>
+    </div>`;
+  const inp=$('mtIn');
+  $('mtCheck').addEventListener('click',checkMini);
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){e.preventDefault();checkMini();} });
+  inp.focus();
+}
+function checkMini(){
+  if(mtLocked)return;
+  const inp=$('mtIn'); const val=inp.value;
+  if(!val.trim())return;
+  mtLocked=true;
+  const it=mtSet[mtIdx];
+  const ok=it.answers.map(normAns).includes(normAns(val));
+  inp.classList.add(ok?'ok':'no'); inp.disabled=true;
+  if(ok)mtScore++;
+  const exp=$('mtExp');
+  exp.innerHTML=(ok?'✅ Correct! ':'❌ Correct answer: <span class="inline">'+esc(it.answers[0])+'</span><br>')+'💡 '+it.e;
+  exp.classList.add('show');
+  $('mtCheck').style.display='none';
+  $('mtNext').style.display='inline-block';
+  $('mtNext').textContent=(mtIdx===mtTotal-1)?'See result →':'Next →';
+}
+/* MATCH / MERGE */
+let mtMatchSel=null, mtMatchDone=0, mtMatchTotal=0;
+function renderMatch(it){
+  const terms=it.pairs.map((p,i)=>({txt:p[0],id:i}));
+  const descs=it.pairs.map((p,i)=>({txt:p[1],id:i}));
+  shuffle(terms); shuffle(descs);
+  mtMatchSel=null; mtMatchDone=0; mtMatchTotal=it.pairs.length;
+  const left=terms.map(t=>`<div class="mitem term" data-side="L" data-id="${t.id}">${esc(t.txt)}</div>`).join('');
+  const right=descs.map(d=>`<div class="mitem" data-side="R" data-id="${d.id}">${esc(d.txt)}</div>`).join('');
+  $('mtBody').innerHTML=`
+    <div class="q-card">
+      <div class="q-meta"><span class="qtype match">Match · merge</span><span>Item ${mtIdx+1} / ${mtTotal}</span></div>
+      <div class="q-text">${it.q}</div>
+      <div class="match-grid">
+        <div class="match-col"><h4>Term</h4>${left}</div>
+        <div class="match-col"><h4>Description</h4>${right}</div>
+      </div>
+      <div class="explain" id="mtExp"></div>
+      <div class="q-foot"><span class="counter" id="mtMc">0 / ${mtMatchTotal} matched</span><button class="rbtn red" id="mtNext" style="display:none" onclick="miniNext()">Next →</button></div>
+    </div>`;
+  $('mtBody').querySelectorAll('.mitem').forEach(el=>el.addEventListener('click',()=>pickMatch(el,it)));
+}
+function pickMatch(el,it){
+  if(el.classList.contains('done'))return;
+  if(!mtMatchSel){ mtMatchSel=el; el.classList.add('sel'); return; }
+  if(mtMatchSel===el){ el.classList.remove('sel'); mtMatchSel=null; return; }
+  if(mtMatchSel.dataset.side===el.dataset.side){ // switch selection on same side
+    mtMatchSel.classList.remove('sel'); mtMatchSel=el; el.classList.add('sel'); return;
+  }
+  // one L + one R
+  if(mtMatchSel.dataset.id===el.dataset.id){
+    mtMatchSel.classList.remove('sel'); mtMatchSel.classList.add('done'); el.classList.add('done');
+    mtMatchSel=null; mtMatchDone++;
+    $('mtMc').textContent=mtMatchDone+' / '+mtMatchTotal+' matched';
+    if(mtMatchDone===mtMatchTotal){
+      mtScore++;
+      const exp=$('mtExp'); exp.innerHTML='✅ All matched! '+it.e; exp.classList.add('show');
+      $('mtNext').style.display='inline-block';
+      $('mtNext').textContent=(mtIdx===mtTotal-1)?'See result →':'Next →';
+    }
+  } else {
+    const a=mtMatchSel,b=el;
+    a.classList.remove('sel');
+    a.classList.add('wrong'); b.classList.add('wrong');
+    setTimeout(()=>{a.classList.remove('wrong');b.classList.remove('wrong');},520);
+    mtMatchSel=null;
+  }
+}
+function miniNext(){
+  if(mtIdx<mtTotal-1){mtIdx++;renderMini();}
+  else miniResult();
+}
+function miniResult(){
+  $('mtBar').style.width='100%';
+  const pct=Math.round(mtScore/mtTotal*100);
+  const msg=pct>=80?'Ready for the new lesson! 🚀':pct>=50?'Almost there — quick review needed.':'Revisit the previous lesson before moving on.';
+  $('mtBody').innerHTML=`<div class="q-card result">
+    <div class="big">${mtScore}/${mtTotal}</div>
+    <div class="msg">${msg} (${pct}%)</div>
+    <button class="rbtn red" onclick="startMini()">↻ Retry</button>
+    <button class="rbtn ghost" onclick="go('home')" style="margin-left:8px">Home</button>
+  </div>`;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+
+/* ====================== ADVENTURE — pixel battle ====================== */
+function pixelSprite(map,pal){
+  const h=map.length,w=map[0].length;let r='';
+  for(let y=0;y<h;y++){const row=map[y];for(let x=0;x<w;x++){const c=pal[row[x]];if(c)r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`;}}
+  return `<svg class="pix" viewBox="0 0 ${w} ${h}">${r}</svg>`;
+}
+const HERO_MAP=[
+"....oooo....","..ooHHHHoo..",".oHHHHHHHHo.",".oHVVVVVVHo.",
+".oHVvvVVVHo.",".oHVVVVVVHo.",".oHHHHHHHHo.","..oWWWWWWo..",
+".oWWBWWBWWo.",".oWWWWWWWWo.",".oWSWWWWSWo.",".oWWWWWWWWo.",
+"..oWo..oWo..","..oo....oo.."];
+const HERO_PAL={o:'#161634',H:'#f4f4fb',V:'#22235C',v:'#4fd6e0',W:'#ffffff',S:'#cfd0e6',B:'#1927A1'};
+const ENEMY_MAP=[
+"o..........o",".oo......oo.","..RRRRRRRR..",".RRRRRRRRRR.",
+".RWWRRRRWWR.",".RWPRRRRPWR.",".RRRRRRRRRR.",".RRRMMMMRRR.",
+".RRRRRRRRRR.","..R.R..R.R..","..o.o..o.o.."];
+const ENEMY_PAL={o:'#5a0016',R:'#E4003D',W:'#ffffff',P:'#161634',M:'#2a0a12'};
+
+const HERO_LIVES={1:5,2:4,3:3}, ENEMY_HP={1:5,2:6,3:7};
+let advLv=1, advLives=5, advLivesMax=5, advEnemyHP=6, advEnemyMax=6, advPool=[], advList=[], advLi=0, advLast=null, advLocked=false;
+
+function initAdv(lv){ advLv=lv; syncChips('avLevel',lv); startBattle(); }
+$('avLevel').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;advLv=+b.dataset.lv;syncChips('avLevel',advLv);startBattle();});
+
+function startBattle(){
+  advLivesMax=HERO_LIVES[advLv]; advLives=advLivesMax;
+  advEnemyMax=ENEMY_HP[advLv]; advEnemyHP=advEnemyMax;
+  advPool=QUIZ[advLv]; advList=advPool.slice(); shuffle(advList); advLi=0; advLast=null;
+  $('advArena').classList.remove('hidden');
+  $('advHeroSprite').className='sprite'; $('advEnemySprite').className='sprite';
+  $('advHeroSprite').innerHTML=pixelSprite(HERO_MAP,HERO_PAL);
+  $('advEnemySprite').innerHTML=pixelSprite(ENEMY_MAP,ENEMY_PAL);
+  renderHearts(); updateEnemyHP(); advRenderQ();
+}
+function renderHearts(){
+  let s='';for(let i=0;i<advLivesMax;i++){s+=`<span class="${i<advLives?'':'lost'}">❤️</span>`;}
+  $('advHearts').innerHTML=s;
+}
+function updateEnemyHP(){ $('advEnemyHP').style.width=Math.max(0,advEnemyHP/advEnemyMax*100)+'%'; }
+function advRenderQ(){
+  advLocked=false;
+  if(advLi>=advList.length){
+    advList=advPool.slice(); shuffle(advList);
+    if(advList.length>1 && advList[0]===advLast){ [advList[0],advList[1]]=[advList[1],advList[0]]; }
+    advLi=0;
+  }
+  const q=advList[advLi]; advLast=q;
+  const opts=q.o.map((o,i)=>`<div class="opt mono-opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></div>`).join('');
+  $('advQ').innerHTML=`<div class="q-card">
+    <div class="q-meta"><span class="qtype">⚔️ Answer to attack!</span><span>❤️ ${advLives}/${advLivesMax} · 👾 ${advEnemyHP}/${advEnemyMax}</span></div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts" id="advOpts">${opts}</div>
+  </div>`;
+  $('advOpts').querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>advAnswer(+o.dataset.i)));
+}
+function advAnswer(i){
+  if(advLocked)return; advLocked=true;
+  const q=advList[advLi];
+  const opts=[...$('advOpts').children];
+  opts.forEach(o=>o.style.pointerEvents='none');
+  if(i===q.a){ opts[i].classList.add('correct'); heroAttack(); }
+  else { opts[i].classList.add('wrong'); opts[q.a].classList.add('correct'); enemyAttack(); }
+}
+function heroAttack(){
+  const hero=$('advHeroSprite'),enemy=$('advEnemySprite');
+  hero.classList.add('lunge-r');
+  setTimeout(()=>{
+    enemy.classList.add('hit'); spawnFx('enemy','-1','dmg');
+    advEnemyHP=Math.max(0,advEnemyHP-1); updateEnemyHP();
+    setTimeout(()=>{hero.classList.remove('lunge-r');enemy.classList.remove('hit');
+      if(advEnemyHP<=0) advEnd(true); else { advLi++; advRenderQ(); }
+    },430);
+  },170);
+}
+function enemyAttack(){
+  const hero=$('advHeroSprite'),enemy=$('advEnemySprite');
+  enemy.classList.add('lunge-l');
+  setTimeout(()=>{
+    hero.classList.add('hit'); spawnFx('hero','💔','heart');
+    advLives=Math.max(0,advLives-1); renderHearts();
+    setTimeout(()=>{enemy.classList.remove('lunge-l');hero.classList.remove('hit');
+      if(advLives<=0) advEnd(false); else { advLi++; advRenderQ(); }
+    },430);
+  },170);
+}
+function spawnFx(side,text,cls){
+  const fx=$('advFx'); const d=document.createElement('div');
+  d.className='float '+cls; d.textContent=text; d.style.top='24%';
+  d.style[side==='enemy'?'right':'left']='20%';
+  fx.appendChild(d); setTimeout(()=>d.remove(),900);
+}
+function advEnd(win){
+  $('advArena').classList.add('hidden');
+  $('advQ').innerHTML=`<div class="q-card result">
+    <div style="font-size:54px">${win?'🏆':'💥'}</div>
+    <div class="big">${win?'VICTORY!':'GAME OVER'}</div>
+    <div class="msg">${win?'You defeated the Bug — knowledge wins! 🚀':'The Bug got you this time. Review the Cheat Sheet and try again!'}</div>
+    <button class="rbtn teal" onclick="startBattle()">↻ Fight again</button>
+    <button class="rbtn ghost" onclick="go('home')" style="margin-left:8px">Home</button>
+  </div>`;
+}
+/* keyboard 1-4 / A-D to answer during a battle */
+document.addEventListener('keydown',e=>{
+  if(!$('adv').classList.contains('active'))return;
+  const map={'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3};
+  const k=e.key.toLowerCase();
+  if(k in map){ const opts=$('advOpts'); if(opts&&opts.children[map[k]]) opts.children[map[k]].click(); }
+});
+
+
+/* ====================== WRITE THE CODE — engine ====================== */
+let wrSet=[], wrIdx=0, wrScore=0, wrLv=1, wrLocked=false, wrTotal=0;
+const WR_NOTE={
+  1:"Basic \u00b7 write small loops and fix indentation. Different items each replay.",
+  2:"Core \u00b7 build real loop programs (break / continue / range step) and re-indent code.",
+  3:"Pro \u00b7 Olympiad builds: nested loops, ATM, FizzBuzz, patterns, for-else. Write most of the program."
+};
+function initWr(lv){ wrLv=lv; syncChips('wrLevel',lv); startWr(); }
+$('wrLevel').addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b)return;
+  wrLv=+b.dataset.lv; syncChips('wrLevel',wrLv); startWr();
+});
+function startWr(){
+  const pool=WR[wrLv];
+  wrSet=drawRun(pool,'wr'+wrLv,Math.max(5,Math.floor(pool.length/2)));
+  wrIdx=0; wrScore=0; wrTotal=wrSet.length;
+  $('wrNote').textContent=WR_NOTE[wrLv];
+  renderWr();
+}
+/* normalise a line of code for comparison: lower-case, unify quotes,
+   collapse whitespace, strip spaces around symbols */
+function soft(s){
+  return String(s).toLowerCase().replace(/['"]/g,'"')
+    .replace(/\s+/g,' ')
+    .replace(/\s*([()\[\]:,%*/+\-=<>!.])\s*/g,'$1')
+    .trim();
+}
+/* split code into non-blank lines with indent width + trimmed text */
+function codeLines(code){
+  return String(code).replace(/\t/g,'    ').replace(/\r/g,'').split('\n')
+    .map(l=>({indent:l.match(/^ */)[0].length, text:l.trim()}))
+    .filter(o=>o.text.length>0);
+}
+/* convert raw indent widths into 0,1,2,... levels using the smallest step found */
+function indentLevels(ls){
+  const widths=ls.map(o=>o.indent).filter(n=>n>0);
+  const unit=widths.length?Math.min.apply(null,widths):4;
+  return ls.map(o=>Math.round(o.indent/unit));
+}
+function indentOk(answer, solution){
+  const A=codeLines(answer), S=codeLines(solution);
+  if(A.length!==S.length) return false;
+  for(let i=0;i<S.length;i++){ if(soft(A[i].text)!==soft(S[i].text)) return false; }
+  const la=indentLevels(A), ls=indentLevels(S);
+  for(let i=0;i<ls.length;i++){ if(la[i]!==ls[i]) return false; }
+  return true;
+}
+/* free-write grading: every required token must appear (whitespace-tolerant) */
+function writeOk(answer, it){
+  const a=soft(answer);
+  if(it.need && !it.need.every(t=>a.includes(soft(t)))) return false;
+  if(it.avoid && it.avoid.some(t=>a.includes(soft(t)))) return false;
+  return true;
+}
+function flatten(code){
+  return String(code).replace(/\r/g,'').split('\n').map(l=>l.trim()).join('\n');
+}
+function renderWr(){
+  wrLocked=false;
+  const it=wrSet[wrIdx];
+  const isIndent=it.kind==='indent';
+  const isOlymp=!!it.olympiad;
+  const label=isIndent?'Fix the indentation':isOlymp?'Olympiad \u00b7 write the code':'Write the code';
+  const cls=isIndent?'indent':isOlymp?'olymp':'write';
+  // starting text in the editor
+  let start = isIndent ? flatten(it.sol) : (it.starter||"");
+  const flatNote = isIndent
+    ? `<div class="wr-hint">&#9999;&#65039; The code below has no indentation. Re-type it in the editor with the correct spaces so the loop body is inside the loop.</div>`
+    : `<div class="wr-hint">&#9999;&#65039; Write a full, multi-line answer in the editor. Use the Tab key to indent.</div>`;
+  $('wrBar').style.width=((wrIdx)/wrTotal*100)+'%';
+  $('wrBody').innerHTML=`
+    <div class="q-card">
+      <div class="q-meta"><span class="qtype ${cls}">${label}</span><span>Task ${wrIdx+1} / ${wrTotal}</span></div>
+      <div class="wr-prompt">${esc(it.q)}</div>
+      ${flatNote}
+      <textarea class="code-area" id="wrIn" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="# type your Python here">${esc(start)}</textarea>
+      <div class="sol-block" id="wrSol">
+        <div class="sol-head">&#9989; Model solution</div>
+        <pre>${esc(it.sol)}</pre>
+      </div>
+      <div class="explain" id="wrExp"></div>
+      <div class="q-foot">
+        <span class="counter">Score: ${wrScore}</span>
+        <span>
+          <button class="rbtn ghost" id="wrReset">&#8634; Reset</button>
+          <button class="rbtn teal" id="wrCheck">Check</button>
+          <button class="rbtn" id="wrNext" style="display:none" onclick="wrNext()">Next &rarr;</button>
+        </span>
+      </div>
+    </div>`;
+  const ta=$('wrIn');
+  // Tab inserts 4 spaces instead of leaving the editor
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Tab'){
+      e.preventDefault();
+      const s=ta.selectionStart, en=ta.selectionEnd;
+      ta.value=ta.value.slice(0,s)+'    '+ta.value.slice(en);
+      ta.selectionStart=ta.selectionEnd=s+4;
+    }
+  });
+  $('wrCheck').addEventListener('click',checkWr);
+  $('wrReset').addEventListener('click',()=>{ if(wrLocked)return; ta.value=start; ta.focus(); });
+  ta.focus();
+}
+function checkWr(){
+  if(wrLocked)return;
+  const ta=$('wrIn'); const val=ta.value;
+  if(!val.trim())return;
+  wrLocked=true;
+  const it=wrSet[wrIdx];
+  const ok=it.kind==='indent'?indentOk(val,it.sol):writeOk(val,it);
+  ta.classList.add(ok?'ok':'no'); ta.disabled=true;
+  if(ok)wrScore++;
+  $('wrSol').classList.add('show');
+  const exp=$('wrExp');
+  exp.innerHTML=(ok?'&#9989; Nicely done \u2014 your code has the key parts! ':'&#10060; Not quite \u2014 compare with the model solution below. ')+'&#128161; '+it.e;
+  exp.classList.add('show');
+  $('wrCheck').style.display='none';
+  $('wrReset').style.display='none';
+  $('wrNext').style.display='inline-block';
+  $('wrNext').textContent=(wrIdx===wrTotal-1)?'See result \u2192':'Next \u2192';
+}
+function wrNext(){
+  if(wrIdx<wrTotal-1){wrIdx++;renderWr();}
+  else wrResult();
+}
+function wrResult(){
+  $('wrBar').style.width='100%';
+  const pct=Math.round(wrScore/wrTotal*100);
+  const msg=pct>=80?'Strong coding \u2014 you can build loops from scratch! \u{1F680}':pct>=50?'Good \u2014 review the model solutions you missed.':'Keep building \u2014 study the Cheat Sheet, then retry.';
+  $('wrBody').innerHTML=`<div class="q-card result">
+    <div class="big">${wrScore}/${wrTotal}</div>
+    <div class="msg">${msg} (${pct}%)</div>
+    <button class="rbtn teal" onclick="startWr()">&#8634; Retry level</button>
+    <button class="rbtn ghost" onclick="go('home')" style="margin-left:8px">Home</button>
+  </div>`;
+}
+
+/* expose handlers used inline */
+window.go=go; window.flip=flip; window.nextCard=nextCard; window.prevCard=prevCard; window.speakCard=speakCard;
+window.quizNext=quizNext; window.startQuiz=startQuiz; window.miniNext=miniNext; window.startMini=startMini;
+window.startBattle=startBattle; window.advAnswer=advAnswer;
+window.initWr=initWr; window.startWr=startWr; window.wrNext=wrNext;
+</script>
+</body>
+</html>
